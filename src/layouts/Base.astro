@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
 
-interface Props { title?: string; description?: string; }
-const { title, description = '公開データだけで全政党を同基準・同レイアウトで記録する常設アーカイブ。' } = Astro.props;
+interface Props { title?: string; description?: string; noindex?: boolean; }
+const { title, noindex = false, description = '公開データだけで全政党を同基準・同レイアウトで記録する常設アーカイブ。' } = Astro.props;
 const fullTitle = title ? `${title} | OpenVote` : 'OpenVote — 政党データをひらく';
 const path = Astro.url.pathname;
 
@@ -13,6 +13,7 @@ const nav = [
   { href: '/parties/', label: '政党ファイル' },
   { href: '/match/', label: '政策マッチング' },
   { href: '/polls/', label: '世論調査' },
+  { href: '/poll/new/', label: 'コミュニティ投票' },
 ];
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
@@ -24,6 +25,8 @@ const current = (href: string) => (href === '/' ? path === '/' : path.startsWith
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {noindex && <meta name="robots" content="noindex, nofollow, noarchive" />}
+    {noindex && <meta name="referrer" content="no-referrer" />}
     <title>{fullTitle}</title>
   </head>
   <body>

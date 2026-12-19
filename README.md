@@ -41,3 +41,23 @@ All commands are run from the root of the project, from a terminal:
 ## 👀 Want to learn more?
 
 Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+
+## Cloudflare deployment
+
+The adapter (`@astrojs/cloudflare` v15) does not read `wrangler.jsonc`; the Worker is described in
+[`cloudflare.config.ts`](./cloudflare.config.ts) and deployed with the `cf` CLI.
+
+Workers Builds settings:
+
+- Build command: `npx cf build`
+- Deploy command: `npx cf deploy --prebuilt`
+
+One-time setup for community polls (needs a logged-in `cf`):
+
+1. Deploy once so the `DB` D1 binding is provisioned, then apply the schema:
+   `npx cf d1 migrations apply <database-id>` (find the ID with `npx cf d1 list`).
+2. Optional bot protection: create a Turnstile widget, then set `TURNSTILE_SITE_KEY` (text variable)
+   and `TURNSTILE_SECRET` (secret). Without them the check is skipped.
+
+Local development: `pnpm cf:types` once, load any `/poll/` page, then `pnpm db:local` to create the
+tables in the local D1 database. Poll pages are on-demand; everything else is prerendered.

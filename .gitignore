@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# cloudflare local state (local D1 etc.)
+.cloudflare/
+.dev.vars
