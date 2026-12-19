@@ -1,0 +1,38 @@
+{
+  "order": 6,
+  "topic": "地方分権",
+  "positions": [
+    {
+      "party": "aozora",
+      "text": "道州制の検討",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "kaze",
+      "text": "自治体への権限移譲",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "daichi",
+      "text": "地方交付税の配分見直し",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "hikari",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "mirai",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    }
+  ]
+}

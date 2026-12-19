@@ -1,0 +1,37 @@
+{
+  "order": 5,
+  "topic": "外国人政策",
+  "positions": [
+    {
+      "party": "aozora",
+      "text": "就労資格の範囲を拡大",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "kaze",
+      "text": "多文化共生基本法の制定",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "daichi",
+      "text": "地方の受け入れ体制支援",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "hikari",
+      "text": "差別禁止法の制定",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "mirai",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    }
+  ]
+}

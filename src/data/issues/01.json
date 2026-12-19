@@ -1,0 +1,37 @@
+{
+  "order": 1,
+  "topic": "消費税",
+  "positions": [
+    {
+      "party": "aozora",
+      "text": "税率維持・軽減税率拡大",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "kaze",
+      "text": "段階的に引き下げ",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "daichi",
+      "text": "社会保障財源として維持",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "hikari",
+      "text": "廃止し他税目で代替",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "mirai",
+      "text": null,
+      "reason": "記載なし（基礎控除引き上げを主張）",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    }
+  ]
+}

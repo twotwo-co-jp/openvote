@@ -1,0 +1,38 @@
+{
+  "order": 3,
+  "topic": "防衛費",
+  "positions": [
+    {
+      "party": "aozora",
+      "text": "GDP比上限を法制化",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "kaze",
+      "text": "増額に反対",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "daichi",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "hikari",
+      "text": "専守防衛の範囲を明確化",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "mirai",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    }
+  ]
+}

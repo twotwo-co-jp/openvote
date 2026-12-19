@@ -1,0 +1,38 @@
+{
+  "order": 2,
+  "topic": "年金制度",
+  "positions": [
+    {
+      "party": "aozora",
+      "text": "支給開始年齢は現行維持",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "kaze",
+      "text": "最低保障年金を創設",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "daichi",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "hikari",
+      "text": null,
+      "reason": "政策文書に記載なし",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "party": "mirai",
+      "text": "社会保険料負担に上限",
+      "source": "綱領・政策集 20XX年版（架空）",
+      "asOf": "20XX-12-19"
+    }
+  ]
+}

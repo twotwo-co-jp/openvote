@@ -63,12 +63,39 @@ const members = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/data/members' }),
   schema: z.object({
     name: z.string(),
+    /** ひらがなの読み。五十音順の並べ替えに使う（漢字の字コード順にしない） */
+    reading: z.string().regex(/^[\u3041-\u3096ー 　]+$/, 'ひらがなで入力してください'),
     party: z.string(),
     house: z.enum(['衆議院', '参議院']),
     district: z.string(),
     terms: z.number().int().positive(),
     committee: z.string(),
     role: z.string(),
+    source,
+    asOf,
+  }),
+});
+
+/**
+ * 議題対照：議題ごとに各党の記載を並べる。
+ * 「記載なし」は空欄ではなく明示し、その理由を必須にする（推測しない）。
+ */
+const issuePosition = z
+  .object({
+    party: z.string(),
+    text: z.string().nullable(),
+    reason: z.string().optional(),
+    source,
+    asOf,
+  })
+  .refine((p) => (p.text === null ? !!p.reason : true), { message: 'text が null のときは reason が必要です' });
+
+const issues = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/issues' }),
+  schema: z.object({
+    order: z.number().int().positive(),
+    topic: z.string(),
+    positions: z.array(issuePosition).min(1),
   }),
 });
 
@@ -128,4 +155,4 @@ const polls = defineCollection({
   }),
 });
 
-export const collections = { parties, questions, members, regions, elections, candidates, polls };
+export const collections = { parties, questions, members, issues, regions, elections, candidates, polls };

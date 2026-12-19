@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import MemberList from '../../components/MemberList';
+
+const parties = (await getCollection('parties'))
+  .map((p) => ({ id: p.id, name: p.data.name, color: p.data.color }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+const raw = await getCollection('members');
+// 五十音順のみ。政党規模・役職・当選回数では並べ替えない（中立ルール1）。
+const members = raw
+  .map((m) => ({ id: m.id, ...m.data }))
+  .sort((a, b) => a.reading.localeCompare(b.reading, 'ja'));
+const sources = [...new Set(raw.map((m) => m.data.source))].join('／');
+const asOf = raw.map((m) => m.data.asOf).sort().at(-1) ?? '';
+---
+<Base title="議員">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">議員</h2>
+    <p class="mb-4 text-[13.5px] text-sub">全議員を同じ項目で並べています。並び順は五十音順のみで、政党の規模や役職による優先はありません。</p>
+    <MemberList client:load members={members} parties={parties} source={sources} asOf={asOf} />
+  </section>
+</Base>

@@ -1,9 +1,12 @@
 {
   "name": "若葉 めい",
+  "reading": "わかば めい",
   "party": "kaze",
   "house": "衆議院",
   "district": "比例・近畿（架空）",
   "terms": 2,
   "committee": "文部科学委員会",
-  "role": "幹事長"
+  "role": "幹事長",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

@@ -1,9 +1,12 @@
 {
   "name": "月島 なな",
+  "reading": "つきしま なな",
   "party": "mirai",
   "house": "衆議院",
   "district": "比例・南関東（架空）",
   "terms": 1,
   "committee": "財務金融委員会",
-  "role": "幹事長"
+  "role": "幹事長",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

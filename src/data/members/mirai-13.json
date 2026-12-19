@@ -1,9 +1,12 @@
 {
   "name": "未来 ゆう",
+  "reading": "みらい ゆう",
   "party": "mirai",
   "house": "衆議院",
   "district": "千葉6区（架空）",
   "terms": 2,
   "committee": "経済産業委員会",
-  "role": "代表"
+  "role": "代表",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

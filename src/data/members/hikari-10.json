@@ -1,9 +1,12 @@
 {
   "name": "光井 あかり",
+  "reading": "みつい あかり",
   "party": "hikari",
   "house": "衆議院",
   "district": "愛知4区（架空）",
   "terms": 4,
   "committee": "文部科学委員会",
-  "role": "党首"
+  "role": "党首",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

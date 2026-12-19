@@ -1,9 +1,12 @@
 {
   "name": "山田 ごろう",
+  "reading": "やまだ ごろう",
   "party": "daichi",
   "house": "参議院",
   "district": "岩手選挙区（架空）",
   "terms": 3,
   "committee": "国土交通委員会",
-  "role": "—"
+  "role": "—",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

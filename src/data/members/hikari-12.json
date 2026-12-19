@@ -1,9 +1,12 @@
 {
   "name": "朝日 ゆき",
+  "reading": "あさひ ゆき",
   "party": "hikari",
   "house": "衆議院",
   "district": "比例・九州（架空）",
   "terms": 1,
   "committee": "総務委員会",
-  "role": "—"
+  "role": "—",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

@@ -1,9 +1,12 @@
 {
   "name": "田村 さち",
+  "reading": "たむら さち",
   "party": "daichi",
   "house": "衆議院",
   "district": "比例・東北（架空）",
   "terms": 2,
   "committee": "厚生労働委員会",
-  "role": "副代表"
+  "role": "副代表",
+  "source": "国会議員名簿・各党公式サイト（架空）",
+  "asOf": "20XX-12-19"
 }

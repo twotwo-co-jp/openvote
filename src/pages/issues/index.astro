@@ -1,0 +1,48 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const parties = (await getCollection('parties')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+const issues = (await getCollection('issues')).sort((a, b) => a.data.order - b.data.order);
+const th = 'border-b border-line px-2.5 py-[9px] text-left align-top text-[12.5px] font-bold text-sub';
+const td = 'border-b border-line px-2.5 py-[9px] align-top text-[13.5px]';
+---
+<Base title="議題対照">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">議題対照</h2>
+    <p class="mb-4 text-[13.5px] text-sub">
+      議題ごとに、各党の政策文書の記載を並べています。賛否や優劣の評価は行いません。
+      「記載なし」は、文書に書かれていないことを示すだけで、立場がないという意味ではありません。
+    </p>
+    <div class="card overflow-x-auto !p-0">
+      <table class="w-full min-w-[820px] border-collapse">
+        <thead>
+          <tr>
+            <th scope="col" class={`${th} w-[110px]`}>議題</th>
+            {parties.map((p) => (
+              <th scope="col" class={th}><span class="dot" style={`background:${p.data.color}`}></span><a href={`/parties/${p.id}/`}>{p.data.name}</a></th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {issues.map((i) => (
+            <tr>
+              <th scope="row" class={`${td} font-serif font-bold`}>{i.data.topic}</th>
+              {parties.map((p) => {
+                const pos = i.data.positions.find((x) => x.party === p.id);
+                return (
+                  <td class={td}>
+                    {!pos ? <span class="text-sub">—</span>
+                      : pos.text !== null ? <>{pos.text}</>
+                      : <span class="text-sub">{pos.reason}</span>}
+                    {pos && <div class="mt-1 text-[11.5px] text-sub">{pos.source}／{pos.asOf}</div>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
