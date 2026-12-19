@@ -1,0 +1,70 @@
+/* レイヤー順：ui-sdk のレイヤー → Tailwind → ui-sdk 既定スタイル（components 層） */
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+/* 配色トークン（ライト／ダーク）。Tailwind のユーティリティは下の @theme からこれを参照する */
+:root {
+  --bg: #f5f7fa; --surface: #fff; --surface2: #edf1f6; --ink: #16233a; --sub: #5b6b82;
+  --line: #d8e0ea; --navy: #162a4d; --navy-ink: #fff; --accent: #c93a2e; --accent-ink: #fff;
+  --warn-bg: #fdf3e0; --warn-line: #e3c98a; --warn-ink: #6b5410;
+  --good: #2e7d4f; --bad: #b0524a; --shadow: 0 1px 3px rgba(18, 32, 54, 0.09);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101722; --surface: #182233; --surface2: #202d42; --ink: #e8eef7; --sub: #a3b3c8;
+    --line: #2c3c55; --navy: #8fb3e8; --navy-ink: #0d1626; --accent: #e0685c; --accent-ink: #1c0f0d;
+    --warn-bg: #2e2a18; --warn-line: #6b5d2a; --warn-ink: #e8d28a; --shadow: 0 0 #0000;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-navy: var(--navy);
+  --color-navy-ink: var(--navy-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-line: var(--warn-line);
+  --color-warn-ink: var(--warn-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --shadow-card: var(--shadow);
+  --font-sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
+
+/* ui-sdk のテーマ変数を OpenVote の配色に合わせる（コンポーネントの既定スタイルはそのまま使う） */
+:root {
+  --ui-background: var(--surface);
+  --ui-foreground: var(--ink);
+  --ui-muted: var(--surface2);
+  --ui-muted-foreground: var(--sub);
+  --ui-border: var(--line);
+  --ui-input: var(--line);
+  --ui-primary: var(--accent);
+  --ui-primary-foreground: var(--accent-ink);
+  --ui-ring: var(--navy);
+  --ui-ring-border: var(--navy);
+  --ui-radius: 0.5rem;
+  --ui-font-size: 0.875rem;
+  --ui-font-sans: var(--font-sans);
+}
+
+@layer base {
+  body { @apply bg-bg font-sans text-[15px] leading-[1.65] text-ink; }
+  h1, h2, h3, h4 { @apply font-serif; }
+  a { @apply text-navy; }
+}
+
+/* 繰り返し使うパターンだけを部品化する。それ以外はマークアップ側のユーティリティで書く */
+@layer components {
+  .card { @apply rounded-xl border border-line bg-surface p-[18px] shadow-card; }
+  .src { @apply mt-2.5 text-xs text-sub before:content-['出典：']; }
+  .dot { @apply mr-[7px] inline-block size-[11px] rounded-[3px] align-[-1px]; }
+}

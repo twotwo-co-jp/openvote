@@ -1,0 +1,131 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/** 出典：全データに必須。原資料と確認日（対照日）を持つ。 */
+const source = z.string().min(1);
+const asOf = z.string().min(1);
+
+const parties = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/parties' }),
+  schema: z.object({
+    name: z.string(),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+    leader: z.string(),
+    founded: z.string(),
+    members: z.string(),
+    seatsLower: z.number().int().nonnegative(),
+    seatsUpper: z.number().int().nonnegative(),
+    grant: z.string(),
+    policy: z.array(z.object({ topic: z.string(), quote: z.string(), source })),
+    voteRecords: z.array(
+      z.object({ promise: z.string(), bill: z.string(), vote: z.enum(['賛成', '反対', '棄権']) }),
+    ),
+    funds: z.object({
+      total: z.string(),
+      income: z.array(z.object({ label: z.string(), pct: z.number() })),
+      expense: z.array(z.object({ label: z.string(), pct: z.number() })),
+    }),
+  }),
+});
+
+/**
+ * 政策マッチングの質問と、各政党の立場コーディング。
+ * 中立ルール「推測しない」をスキーマで強制する：
+ *  - score があるなら原文引用(quote)が必須
+ *  - score が null（記載なし）なら理由(reason)が必須
+ */
+const stance = z
+  .object({
+    party: z.string(),
+    score: z.union([z.literal(-2), z.literal(-1), z.literal(0), z.literal(1), z.literal(2), z.null()]),
+    quote: z.string().optional(),
+    reason: z.string().optional(),
+    source,
+    asOf,
+  })
+  .refine((s) => (s.score === null ? !!s.reason : !!s.quote), {
+    message: 'score があるなら quote、score が null なら reason が必要です',
+  });
+
+const questions = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/questions' }),
+  schema: z.object({
+    order: z.number().int().positive(),
+    topic: z.string(),
+    text: z.string(),
+    note: z.string(),
+    stances: z.array(stance).min(1),
+  }),
+});
+
+const members = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/members' }),
+  schema: z.object({
+    name: z.string(),
+    party: z.string(),
+    house: z.enum(['衆議院', '参議院']),
+    district: z.string(),
+    terms: z.number().int().positive(),
+    committee: z.string(),
+    role: z.string(),
+  }),
+});
+
+const regions = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/regions' }),
+  schema: z.object({
+    name: z.string(),
+    /** 概略地図(viewBox 640x370)上の位置 */
+    x: z.number(),
+    y: z.number(),
+    /** 直近の投票率(%)。確定値のみ */
+    turnout: z.number().min(0).max(100),
+    source,
+    asOf,
+  }),
+});
+
+const elections = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/elections' }),
+  schema: z.object({
+    name: z.string(),
+    region: z.string(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    type: z.enum(['国政選挙', '首長選挙', '地方議会']),
+    status: z.enum(['予定', '告示済み', '終了']),
+    source,
+    asOf,
+  }),
+});
+
+const candidates = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/candidates' }),
+  schema: z.object({
+    name: z.string(),
+    election: z.string(),
+    party: z.string().nullable(),
+    bio: z.string(),
+    source,
+    asOf,
+  }),
+});
+
+/**
+ * 参考調査。世論を代表しないため、結果には必ず方法(method)と件数(count)を併記する。
+ * 結果の数値はデータとして固定し、閲覧者の操作では変化させない（中立ルール案 docs/NEUTRALITY.md 参照）。
+ */
+const polls = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/polls' }),
+  schema: z.object({
+    tag: z.string(),
+    question: z.string(),
+    options: z.array(z.object({ label: z.string(), pct: z.number().min(0).max(100) })).length(2),
+    count: z.number().int().nonnegative(),
+    method: z.string(),
+    source,
+    asOf,
+  }),
+});
+
+export const collections = { parties, questions, members, regions, elections, candidates, polls };

@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const elections = new Map((await getCollection('elections')).map((e) => [e.id, e.data.name]));
+const candidates = (await getCollection('candidates')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+---
+<Base title="候補者">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">候補者</h2>
+    <p class="mb-4 text-[13.5px] text-sub">全候補者を同じ項目・同じレイアウトで掲載します。表示順は五十音順で、順位ではありません。</p>
+    <div class="grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
+      {candidates.map((c) => (
+        <div class="card">
+          <span class="rounded-full bg-surface2 px-2.5 py-0.5 text-[11px] font-bold text-sub">架空の候補者</span>
+          <h3 class="mb-1 mt-2.5 font-sans text-lg font-bold">{c.data.name}</h3>
+          <div class="text-xs text-sub">{elections.get(c.data.election)}／所属：{c.data.party ?? '無所属・記載なし'}</div>
+          <p class="mt-2.5 text-sm">{c.data.bio}</p>
+          <p class="src">{c.data.source}／対照日 {c.data.asOf}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

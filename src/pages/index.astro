@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import JapanMap from '../components/JapanMap';
+import Polls from '../components/Polls';
+import { formatDate, loadElections, loadPolls } from '../lib/data';
+
+const regions = (await getCollection('regions')).map((r) => ({ id: r.id, name: r.data.name, x: r.data.x, y: r.data.y, turnout: r.data.turnout }));
+const elections = await loadElections();
+const polls = await loadPolls();
+const parties = (await getCollection('parties')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+---
+<Base>
+  <section class="flex flex-wrap items-end justify-between gap-5 pb-6 pt-[35px]">
+    <div>
+      <div class="flex items-center gap-2 text-[11px] font-extrabold tracking-[2px] text-navy before:h-[3px] before:w-6 before:rounded before:bg-navy before:content-['']">JAPAN ELECTION DATA</div>
+      <h1 class="mb-2 mt-2.5 text-[clamp(29px,3.4vw,48px)] font-extrabold leading-tight">選挙を、もっと身近に。</h1>
+      <p class="text-sub">地域の選挙情報、候補者、政党データをひとつの場所で。すべて公開データから、出典と対照日つきで。</p>
+    </div>
+    <span class="whitespace-nowrap rounded-full bg-surface2 px-3.5 py-1.5 text-xs text-sub">● デモデータ表示中</span>
+  </section>
+
+  <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(310px,.8fr)] gap-5 max-[950px]:grid-cols-1">
+    <JapanMap client:load regions={regions} elections={elections.map((e) => ({ name: e.name, region: e.region, date: formatDate(e.date) }))} initialId="tokyo" />
+    <section class="card">
+      <h2 class="text-[21px] font-extrabold">注目の選挙</h2>
+      <p class="mb-3.5 text-xs text-sub">選挙スケジュール</p>
+      <div class="grid gap-2.5">
+        {elections.map((e) => (
+          <div class="rounded-xl border border-line p-3.5">
+            <div class="mb-2 flex items-center justify-between text-xs"><span class="rounded-full bg-surface2 px-2.5 py-0.5 font-bold">{e.type}</span><span class="text-sub">{e.status}</span></div>
+            <h3 class="font-sans text-base font-bold">{e.name}</h3>
+            <div class="text-xs text-sub">{formatDate(e.date)} · {e.regionName}</div>
+          </div>
+        ))}
+      </div>
+      <p class="src">各選挙管理委員会 告示予定（架空サンプル）</p>
+      <ui-button class="mt-2"><a href="/elections/" class="no-underline">すべての選挙を見る →</a></ui-button>
+    </section>
+  </div>
+
+  <section class="mt-7">
+    <div class="mb-3.5 flex items-center justify-between">
+      <h2 class="text-[23px] font-extrabold">みんなの意見（参考調査）</h2>
+      <a href="/polls/" class="font-bold">調査一覧 →</a>
+    </div>
+    <Polls client:load compact polls={polls} />
+  </section>
+
+  <section class="mt-7">
+    <div class="mb-3.5 flex items-center justify-between">
+      <h2 class="text-[23px] font-extrabold">政党ファイル</h2>
+      <a href="/parties/" class="font-bold">すべて見る →</a>
+    </div>
+    <div class="grid grid-cols-5 gap-3.5 max-[950px]:grid-cols-2 max-sm:grid-cols-1">
+      {parties.map((p) => (
+        <a class="card block text-ink no-underline hover:border-accent" href={`/parties/${p.id}/`}>
+          <span class="font-serif text-[17px] font-extrabold"><span class="dot" style={`background:${p.data.color}`}></span>{p.data.name}</span>
+          <div class="mt-1 text-xs text-sub">衆 {p.data.seatsLower}／参 {p.data.seatsUpper}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

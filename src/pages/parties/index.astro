@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const parties = (await getCollection('parties')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
+---
+<Base title="政党ファイル">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">政党ファイル</h2>
+    <p class="mb-4 text-[13.5px] text-sub">どの政党を選んでも、項目・レイアウト・出典の付け方は同一です。</p>
+    <div class="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
+      {parties.map((p) => (
+        <a class="card block text-ink no-underline hover:border-accent" href={`/parties/${p.id}/`}>
+          <span class="font-serif text-[19px] font-extrabold"><span class="dot" style={`background:${p.data.color}`}></span>{p.data.name}</span>
+          <div class="mt-1 text-[13px] text-sub">党首・代表：{p.data.leader}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

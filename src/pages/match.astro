@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Quiz, { type QuizQuestion } from '../components/Quiz';
+
+const parties = (await getCollection('parties'))
+  .sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'))
+  .map((p) => ({ id: p.id, name: p.data.name, color: p.data.color }));
+
+const questions: QuizQuestion[] = (await getCollection('questions'))
+  .sort((a, b) => a.data.order - b.data.order)
+  .map((q) => ({
+    topic: q.data.topic,
+    text: q.data.text,
+    note: q.data.note,
+    stances: Object.fromEntries(
+      q.data.stances.map((s) => [s.party, { score: s.score, text: s.quote ?? s.reason ?? '', source: s.source }]),
+    ),
+  }));
+---
+<Base title="政策マッチング">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">政策マッチング</h2>
+    <p class="mb-4 text-[13.5px] text-sub">
+      8つの政策課題について、あなたの考えに最も近いものを選んでください。各政党の立場は公式文書の原文からコーディングし、
+      根拠は結果画面で全件確認できます。回答はこの画面の中だけで計算され、送信・保存・集計はされません。
+    </p>
+    <Quiz client:load parties={parties} questions={questions} />
+  </section>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Polls from '../../components/Polls';
+import { loadPolls } from '../../lib/data';
+const polls = await loadPolls();
+---
+<Base title="世論調査">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">世論調査（参考調査）</h2>
+    <p class="mb-2 text-[13.5px] text-sub">任意参加の参考調査です。代表性を保証するものではなく、政党・候補者への支持は問いません。</p>
+    <p class="mb-4 rounded-lg bg-warn-bg px-3.5 py-2.5 text-[13px] text-warn-ink">
+      デモ表示：結果の数値は固定のサンプルです。あなたの回答はこの画面にだけ表示され、送信・保存・集計されません。
+      運用ルールは <code>docs/NEUTRALITY.md</code>（改訂案・要承認）を参照。
+    </p>
+    <Polls client:load polls={polls} />
+  </section>
+</Base>

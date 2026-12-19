@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { formatDate, loadElections } from '../../lib/data';
+const elections = await loadElections();
+---
+<Base title="選挙情報">
+  <section class="pt-[26px]">
+    <h2 class="mb-1 text-[22px]">選挙情報</h2>
+    <p class="mb-4 text-[13.5px] text-sub">地域別の選挙スケジュール。確定した情報のみを掲載し、情勢予測や当落予測は行いません。</p>
+    <div class="grid gap-3.5">
+      {elections.map((e) => (
+        <div class="card">
+          <div class="mb-2 flex items-center justify-between text-xs"><span class="rounded-full bg-surface2 px-2.5 py-0.5 font-bold">{e.type}</span><span class="text-sub">{e.status}</span></div>
+          <h3 class="font-sans text-lg font-bold">{e.name}</h3>
+          <div class="text-[13px] text-sub">{formatDate(e.date)} · {e.regionName}</div>
+          <p class="src">{e.source}／対照日 {e.asOf}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

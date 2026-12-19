@@ -1,0 +1,24 @@
+import { chromium } from 'playwright';
+// 手動実行用スモークテスト：pnpm build && pnpm preview & してから URL=http://localhost:4321/ node e2e/home.mjs
+const b = await chromium.launch({ channel: 'chrome' });
+const p = await b.newPage({ viewport: { width: 1280, height: 900 } });
+const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+await p.goto(process.env.URL ?? 'http://localhost:4321/');
+await p.waitForFunction(() => document.querySelector('[data-slot="segmented-control"]') && document.querySelector('[data-slot="button"]'));
+const ok = (c, m) => console.log(c ? 'ok  ' : 'FAIL', m);
+await p.locator('[aria-label="大阪府"] circle').first().click();
+ok((await p.locator('strong').first().innerText()) === '大阪府', '地図クリックで地域が切り替わる');
+await p.locator('[data-slot="segmented-control-item"]', { hasText: '投票率' }).click();
+ok((await p.locator('svg text').evaluateAll((n) => n.map((e) => e.textContent))).some((t) => t.includes('%')), '投票率モードで%表示');
+await p.getByRole('button', { name: /地域を見る/ }).click();
+await p.waitForTimeout(400);
+ok(await p.locator('[data-slot="dialog-content"][data-open]').isVisible(), '地域ダイアログが開く');
+ok((await p.locator('[data-slot="dialog-content"][data-open]').innerText()).includes('大阪市議会議員選挙'), 'ダイアログに地域の選挙が出る');
+await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+ok((await p.locator('[data-slot="dialog-content"][data-open]').count()) === 0, 'Escで閉じる');
+await p.getByRole('button', { name: '詳細・回答する' }).first().click(); await p.waitForTimeout(400);
+await p.locator('[data-slot="dialog-content"][data-open] button', { hasText: '交通の利便性' }).click();
+ok((await p.locator('[data-slot="dialog-content"][data-open]').innerText()).includes('送信・保存・集計はされません'), '参考調査の回答はローカル表示のみ');
+ok(errs.length === 0, 'ページエラーなし ' + errs.join('|'));
+await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+await b.close();

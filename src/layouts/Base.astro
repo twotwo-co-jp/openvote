@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+
+interface Props { title?: string; description?: string; }
+const { title, description = '公開データだけで全政党を同基準・同レイアウトで記録する常設アーカイブ。' } = Astro.props;
+const fullTitle = title ? `${title} | OpenVote` : 'OpenVote — 政党データをひらく';
+const path = Astro.url.pathname;
+
+const nav = [
+  { href: '/', label: 'ホーム' },
+  { href: '/elections/', label: '選挙情報' },
+  { href: '/candidates/', label: '候補者' },
+  { href: '/parties/', label: '政党ファイル' },
+  { href: '/match/', label: '政策マッチング' },
+  { href: '/polls/', label: '世論調査' },
+];
+const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+  </head>
+  <body>
+    <div class="border-b border-warn-line bg-warn-bg px-4 py-2 text-center text-[13px] text-warn-ink">
+      プロトタイプ：表示されている政党・議員・数値・政策コーディングはすべて<b>架空のサンプル</b>です。
+    </div>
+    <header class="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-sm">
+      <div class="mx-auto flex max-w-[1140px] flex-wrap items-center gap-3.5 px-4 py-2.5">
+        <a class="text-[23px] font-black text-ink no-underline" href="/">Open<em class="not-italic text-accent">Vote</em></a>
+        <span class="flex-1"></span>
+        <ui-button><a href="/match/" data-variant="solid" class="no-underline">政策マッチング</a></ui-button>
+      </div>
+      <div class="mx-auto max-w-[1140px] px-4 pb-2">
+        <ui-navigation-menu aria-label="主要ビュー">
+          <ui-navigation-menu-list>
+            {nav.map((n) => (
+              <ui-navigation-menu-item>
+                <ui-navigation-menu-link current={current(n.href) ? '' : undefined}><a href={n.href}>{n.label}</a></ui-navigation-menu-link>
+              </ui-navigation-menu-item>
+            ))}
+          </ui-navigation-menu-list>
+        </ui-navigation-menu>
+      </div>
+    </header>
+    <main class="mx-auto max-w-[1140px] px-4 pb-16">
+      <slot />
+      <ui-separator class="mt-12"></ui-separator>
+      <footer class="pt-4 text-[12.5px] text-sub">
+        OpenVote UIプロトタイプ — 表示データ・政策コーディングはすべて架空のサンプルです。
+        政策マッチングの回答は送信・保存・集計されません。
+      </footer>
+    </main>
+    <script>
+      import '../ui-sdk';
+    </script>
+  </body>
+</html>
