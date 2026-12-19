@@ -8,11 +8,11 @@ export const prerender = false;
 const siteKey = (env as unknown as { TURNSTILE_SITE_KEY?: string }).TURNSTILE_SITE_KEY;
 ---
 <Base title="コミュニティ投票を作る" noindex>
-  <main class="mx-auto max-w-[640px] px-4 py-8">
+  <div class="mx-auto max-w-[640px] px-4 py-8">
     <h1 class="mb-2 text-[26px]">コミュニティ投票を作る</h1>
     <p class="mb-6 text-mute">
       ○△×で日程などを決めるための投票です。アカウント不要。リンクを知っている人だけが見られ、検索には出ません。
     </p>
     <PollCreate client:load turnstileSiteKey={siteKey} />
-  </main>
+  </div>
 </Base>

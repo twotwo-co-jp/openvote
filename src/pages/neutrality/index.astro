@@ -1,0 +1,78 @@
+---
+import Base from '../../layouts/Base.astro';
+
+const principles = [
+  { t: '全政党・全候補者を同じ基準で扱う', d: '項目・レイアウト・更新周期は共通。表示順は五十音順で、並べ替えに運営の判断を入れません。' },
+  { t: '公開データだけを使い、出典を付ける', d: 'すべての数値・記述に出典と対照日を付けます。出典のないものは掲載しません。' },
+  { t: '政党・候補者から金銭を受け取らない', d: '広告・寄付・協賛など、名目を問わず受け取りません。' },
+  { t: '政策マッチングの回答は端末の外に出さない', d: '計算は閲覧者のブラウザ内だけで行い、回答を送信・保存・集計しません。' },
+  { t: '原文を優先し、訂正は公開する', d: '政党・候補者の主張は原文の引用で示し、評価語は付けません。誤りを直したときは記録を残します。' },
+];
+
+const participation = [
+  { t: '参考調査（ホーム）', d: '現在は表示のデモです。結果は固定のサンプルで、閲覧者の回答は画面内だけで使われ、送信・保存・集計されません。実際に回答を集める場合は、方法・件数・回答期間を併記し、代表性を謳わない方針です。' },
+  { t: 'コミュニティ投票', d: '日程調整などの私的な集まり向けの○△×投票です。リンクを知っている人だけが見られ、一覧や検索には出ません。政党・候補者への支持を集計する用途には使えません。' },
+];
+
+const community = [
+  'アカウント不要。IPアドレスは保存しません。',
+  '回答者が入力するのは表示名（ニックネーム可）だけです。',
+  '最後の回答から90日たつと、投票と回答はすべて自動で削除されます。',
+  '作成者は管理リンクから、回答の削除と投票全体の削除をいつでもできます。',
+  'ページは検索エンジンに登録されず、キャッシュされず、リンク元の情報も送りません。',
+  '第三者の広告・解析・外部フォントは読み込みません。',
+];
+
+const pending = [
+  '調査の結果を、回答前に見せるか。件数が一定数に届くまで割合を出さないか。',
+  '「みんなの意見」で実際に回答を集めるか（集める場合の公表方法）。',
+  '選挙期間中に停止する機能の範囲と、その判断方法。',
+  '公職選挙法・個人情報保護・利用者投稿の取り扱いに関する法務確認。',
+];
+---
+<Base title="中立ルール" description="OpenVoteが政党・候補者・選挙情報をどう扱うかの原則と、決まっていない点。">
+  <div class="mx-auto max-w-[760px] pt-[26px]">
+    <h1 class="mb-1 text-[26px]">中立ルール</h1>
+    <p class="mb-6 text-[13.5px] text-sub">
+      OpenVoteが守る原則です。参加型機能の扱いは検討中で、決まっていない点は最後に明記しています。
+    </p>
+
+    <section class="mb-8">
+      <h2 class="mb-3 text-[19px]">基本原則</h2>
+      <ol class="m-0 grid list-none gap-3 p-0">
+        {principles.map((p, i) => (
+          <li class="card">
+            <b class="font-serif text-[16px]">{i + 1}. {p.t}</b>
+            <p class="mt-1 mb-0 text-[13.5px] text-sub">{p.d}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="mb-3 text-[19px]">参加型の機能</h2>
+      <div class="grid gap-3">
+        {participation.map((p) => (
+          <div class="card">
+            <b class="font-serif text-[16px]">{p.t}</b>
+            <p class="mt-1 mb-0 text-[13.5px] text-sub">{p.d}</p>
+          </div>
+        ))}
+      </div>
+      <h3 class="mt-5 mb-2 text-[16px]">コミュニティ投票のデータの扱い</h3>
+      <ul class="m-0 grid list-disc gap-1.5 pl-5 text-[13.5px] text-sub">
+        {community.map((c) => <li>{c}</li>)}
+      </ul>
+    </section>
+
+    <section class="mb-8">
+      <h2 class="mb-3 text-[19px]">まだ決まっていないこと</h2>
+      <p class="mb-2 text-[13.5px] text-sub">次の点は運営方針または法務確認を経て決めます。決まるまでは、該当する機能を実際には提供しません。</p>
+      <ul class="m-0 grid list-disc gap-1.5 pl-5 text-[13.5px] text-sub">
+        {pending.map((c) => <li>{c}</li>)}
+      </ul>
+    </section>
+
+    <p class="text-[13px] text-sub">状態：ドラフト。内容は運営方針の確定にあわせて更新します。</p>
+  </div>
+</Base>

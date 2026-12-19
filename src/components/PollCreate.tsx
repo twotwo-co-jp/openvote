@@ -98,7 +98,7 @@ export default function PollCreate({ turnstileSiteKey }: { turnstileSiteKey?: st
         )}
       </div>
       <p className="m-0 text-[13px] text-mute">
-        日程調整などの私的な集まり向けです。政党・候補者への支持を集計する用途には使えません。
+        日程調整などの私的な集まり向けです。政党・候補者への支持を集計する用途には使えません（<a href="/neutrality/">中立ルール</a>）。
       </p>
       <Turnstile siteKey={turnstileSiteKey} onToken={onToken} />
       {error && <p role="alert" className="m-0 text-accent">{error}</p>}
