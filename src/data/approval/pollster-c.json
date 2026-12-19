@@ -1,0 +1,182 @@
+{
+  "name": "架空研究所 インターネット調査",
+  "method": "インターネット（登録モニター）",
+  "sampleSize": 3024,
+  "population": "登録モニターのうち18歳以上",
+  "surveys": [
+    {
+      "label": "7月",
+      "fieldwork": "20XX年7月中旬",
+      "values": [
+        {
+          "party": "aozora",
+          "pct": 27.2
+        },
+        {
+          "party": "kaze",
+          "pct": 9.0
+        },
+        {
+          "party": "daichi",
+          "pct": 17.5
+        },
+        {
+          "party": "hikari",
+          "pct": 11.8
+        },
+        {
+          "party": "mirai",
+          "pct": 5.5
+        }
+      ],
+      "others": 29.0,
+      "source": "架空研究所 インターネット調査 20XX年7月調査（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "label": "8月",
+      "fieldwork": "20XX年8月中旬",
+      "values": [
+        {
+          "party": "aozora",
+          "pct": 26.5
+        },
+        {
+          "party": "kaze",
+          "pct": 9.5
+        },
+        {
+          "party": "daichi",
+          "pct": 17.3
+        },
+        {
+          "party": "hikari",
+          "pct": 12.0
+        },
+        {
+          "party": "mirai",
+          "pct": 5.5
+        }
+      ],
+      "others": 29.2,
+      "source": "架空研究所 インターネット調査 20XX年8月調査（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "label": "9月",
+      "fieldwork": "20XX年9月中旬",
+      "values": [
+        {
+          "party": "aozora",
+          "pct": 26.0
+        },
+        {
+          "party": "kaze",
+          "pct": 10.3
+        },
+        {
+          "party": "daichi",
+          "pct": 16.5
+        },
+        {
+          "party": "hikari",
+          "pct": 11.5
+        },
+        {
+          "party": "mirai",
+          "pct": 5.7
+        }
+      ],
+      "others": 30.0,
+      "source": "架空研究所 インターネット調査 20XX年9月調査（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "label": "10月",
+      "fieldwork": "20XX年10月中旬",
+      "values": [
+        {
+          "party": "aozora",
+          "pct": 25.8
+        },
+        {
+          "party": "kaze",
+          "pct": 10.0
+        },
+        {
+          "party": "daichi",
+          "pct": 17.0
+        },
+        {
+          "party": "hikari",
+          "pct": 12.2
+        },
+        {
+          "party": "mirai",
+          "pct": 6.0
+        }
+      ],
+      "others": 29.0,
+      "source": "架空研究所 インターネット調査 20XX年10月調査（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "label": "11月",
+      "fieldwork": "20XX年11月中旬",
+      "values": [
+        {
+          "party": "aozora",
+          "pct": 25.0
+        },
+        {
+          "party": "kaze",
+          "pct": 10.5
+        },
+        {
+          "party": "daichi",
+          "pct": 16.2
+        },
+        {
+          "party": "hikari",
+          "pct": 12.5
+        },
+        {
+          "party": "mirai",
+          "pct": 6.5
+        }
+      ],
+      "others": 29.3,
+      "source": "架空研究所 インターネット調査 20XX年11月調査（架空）",
+      "asOf": "20XX-12-19"
+    },
+    {
+      "label": "12月",
+      "fieldwork": "20XX年12月中旬",
+      "values": [
+        {
+          "party": "aozora",
+          "pct": 25.5
+        },
+        {
+          "party": "kaze",
+          "pct": 9.7
+        },
+        {
+          "party": "daichi",
+          "pct": 16.5
+        },
+        {
+          "party": "hikari",
+          "pct": 12.5
+        },
+        {
+          "party": "mirai",
+          "pct": 6.8
+        }
+      ],
+      "others": 29.0,
+      "source": "架空研究所 インターネット調査 20XX年12月調査（架空）",
+      "asOf": "20XX-12-19"
+    }
+  ]
+}

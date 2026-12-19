@@ -1,0 +1,27 @@
+import { chromium } from 'playwright';
+// 手動実行用：astro preview --port 4350 してから BASE=http://localhost:4350 node e2e/approval.mjs
+const BASE = process.env.BASE ?? 'http://localhost:4350';
+const b = await chromium.launch({ channel: 'chrome' });
+const p = await b.newPage({ viewport: { width: 1100, height: 900 } });
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+const ok = (c, m) => { console.log(c ? 'ok  ' : 'FAIL', m); if (!c) process.exitCode = 1; };
+await p.goto(`${BASE}/approval/`);
+const svgs = p.locator('svg[role=img]');
+await svgs.first().scrollIntoViewIfNeeded();
+await p.waitForFunction(() => document.querySelectorAll('svg[role=img]').length === 3);
+ok(true, '調査主体3つのパネル');
+const head = await p.locator('table').first().locator('thead th').allInnerTexts();
+ok(head.length === 4 && head[1].includes('n='), '最新表：政党＋3主体、方法と件数を併記');
+const names = head.slice(1).map((t) => t.split('\n')[0]);
+ok(JSON.stringify(names) === JSON.stringify([...names].sort((a, b) => a.localeCompare(b, 'ja'))), '主体は五十音順');
+ok(!(await p.locator('body').innerText()).includes('平均:') , '平均値を出さない');
+await svgs.nth(1).locator('rect[tabindex="0"]').nth(3).hover();
+const tip = await p.locator('[role=status]').innerText();
+ok(tip.includes('10月') && tip.includes('あおぞら党'), 'ホバーで全政党の値');
+await p.locator('summary', { hasText: '表で見る' }).first().click();
+ok((await p.locator('details table').first().innerText()).includes('7月'), '表ビュー');
+ok((await p.locator('.src').count()) === 3, '各パネルに出典');
+ok(errs.length === 0, 'ページエラーなし ' + errs.join('|'));
+await b.close();

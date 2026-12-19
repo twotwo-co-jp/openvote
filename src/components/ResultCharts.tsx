@@ -9,7 +9,7 @@ export interface SeatRound {
 export interface PartyKey { id: string; name: string }
 
 const W = 640;
-const colorOf = (id: string, parties: PartyKey[]) => {
+export const colorOf = (id: string, parties: PartyKey[]) => {
   const i = parties.findIndex((p) => p.id === id);
   return i < 0 ? 'var(--series-other)' : `var(--series-${i + 1})`;
 };

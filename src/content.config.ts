@@ -118,6 +118,37 @@ const results = defineCollection({
     }),
 });
 
+/**
+ * 政党支持率：調査主体ごとにそのまま並べる。平均・合成・予測は作らない。
+ * 調査方法が違えば数値は比べられないので、方法・件数・対象を必ず持たせる。
+ */
+const approval = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/approval' }),
+  schema: z.object({
+    name: z.string(),
+    method: z.string(),
+    sampleSize: z.number().int().positive(),
+    population: z.string(),
+    surveys: z
+      .array(
+        z
+          .object({
+            label: z.string(),
+            fieldwork: z.string(),
+            values: z.array(z.object({ party: z.string(), pct: z.number().min(0).max(100) })).min(1),
+            /** 上記以外（その他の政党・支持なし・わからない） */
+            others: z.number().min(0).max(100),
+            source,
+            asOf,
+          })
+          .refine((s) => Math.abs(s.values.reduce((a, v) => a + v.pct, 0) + s.others - 100) < 0.3, {
+            message: '各値の合計が100%になりません',
+          }),
+      )
+      .min(2),
+  }),
+});
+
 const regions = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/data/regions' }),
   schema: z.object({
@@ -174,4 +205,4 @@ const polls = defineCollection({
   }),
 });
 
-export const collections = { parties, questions, members, issues, results, regions, elections, candidates, polls };
+export const collections = { parties, questions, members, issues, results, approval, regions, elections, candidates, polls };
