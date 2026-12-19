@@ -1,0 +1,31 @@
+{
+  "house": "衆議院",
+  "round": 47,
+  "turnout": 54.8,
+  "totalSeats": 465,
+  "seats": [
+    {
+      "party": "aozora",
+      "seats": 135
+    },
+    {
+      "party": "kaze",
+      "seats": 47
+    },
+    {
+      "party": "daichi",
+      "seats": 118
+    },
+    {
+      "party": "hikari",
+      "seats": 58
+    },
+    {
+      "party": "mirai",
+      "seats": 15
+    }
+  ],
+  "otherSeats": 92,
+  "source": "総務省 選挙結果調（架空サンプル）",
+  "asOf": "20XX-12-19"
+}

@@ -99,6 +99,25 @@ const issues = defineCollection({
   }),
 });
 
+/** 確定した選挙結果。予測・合成値は置かない。 */
+const results = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/results' }),
+  schema: z
+    .object({
+      house: z.enum(['衆議院', '参議院']),
+      round: z.number().int().positive(),
+      turnout: z.number().min(0).max(100),
+      totalSeats: z.number().int().positive().optional(),
+      seats: z.array(z.object({ party: z.string(), seats: z.number().int().nonnegative() })).optional(),
+      otherSeats: z.number().int().nonnegative().optional(),
+      source,
+      asOf,
+    })
+    .refine((r) => !r.seats || (r.totalSeats !== undefined && r.otherSeats !== undefined && r.seats.reduce((a, s) => a + s.seats, 0) + r.otherSeats === r.totalSeats), {
+      message: '議席数の合計が totalSeats と一致しません',
+    }),
+});
+
 const regions = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/data/regions' }),
   schema: z.object({
@@ -155,4 +174,4 @@ const polls = defineCollection({
   }),
 });
 
-export const collections = { parties, questions, members, issues, regions, elections, candidates, polls };
+export const collections = { parties, questions, members, issues, results, regions, elections, candidates, polls };

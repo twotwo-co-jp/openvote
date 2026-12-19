@@ -9,12 +9,15 @@
   --line: #d8e0ea; --navy: #162a4d; --navy-ink: #fff; --accent: #c93a2e; --accent-ink: #fff;
   --warn-bg: #fdf3e0; --warn-line: #e3c98a; --warn-ink: #6b5410;
   --good: #2e7d4f; --bad: #b0524a; --shadow: 0 1px 3px rgba(18, 32, 54, 0.09);
+  /* グラフの系列色：検証済みカテゴリ配色の先頭5枠（政党は五十音順に割り当て）。その他はグレー */
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac; --series-other: #8a97a8;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #101722; --surface: #182233; --surface2: #202d42; --ink: #e8eef7; --sub: #a3b3c8;
     --line: #2c3c55; --navy: #8fb3e8; --navy-ink: #0d1626; --accent: #e0685c; --accent-ink: #1c0f0d;
     --warn-bg: #2e2a18; --warn-line: #6b5d2a; --warn-ink: #e8d28a; --shadow: 0 0 #0000;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-other: #7d8aa0;
   }
 }
 
