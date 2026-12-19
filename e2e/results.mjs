@@ -28,5 +28,5 @@ ok((await p.locator('.src').innerText()).includes('架空'), '出典と架空の
 // 政党色の整合（ページ内の凡例と政党ページ）
 ok(errs.length === 0, 'ページエラーなし ' + errs.join('|'));
 await p.emulateMedia({ colorScheme: 'dark' });
-await p.screenshot({ path: process.env.SHOT ?? '/dev/null', fullPage: true });
+if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
 await b.close();

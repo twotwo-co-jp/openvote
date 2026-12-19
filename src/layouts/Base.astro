@@ -6,18 +6,24 @@ const { title, noindex = false, description = '公開データだけで全政党
 const fullTitle = title ? `${title} | OpenVote` : 'OpenVote — 政党データをひらく';
 const path = Astro.url.pathname;
 
-const nav = [
-  { href: '/', label: 'ホーム' },
-  { href: '/elections/', label: '選挙情報' },
-  { href: '/results/', label: '選挙データ' },
-  { href: '/approval/', label: '支持率' },
-  { href: '/candidates/', label: '候補者' },
-  { href: '/members/', label: '議員' },
-  { href: '/parties/', label: '政党ファイル' },
-  { href: '/issues/', label: '議題対照' },
-  { href: '/match/', label: '政策マッチング' },
-  { href: '/polls/', label: '世論調査' },
-  { href: '/poll/new/', label: 'コミュニティ投票' },
+// 11 個のリンクを3グループにまとめる（1行に収まらないため）。ホームだけ単独リンク。
+const groups = [
+  { label: '選挙', items: [
+    { href: '/elections/', label: '選挙情報', hint: '予定されている選挙' },
+    { href: '/results/', label: '選挙データ', hint: '投票率・議席の推移' },
+    { href: '/approval/', label: '支持率', hint: '調査主体ごとの政党支持率' },
+    { href: '/candidates/', label: '候補者', hint: '候補者の公開情報' },
+  ] },
+  { label: '政党・議員', items: [
+    { href: '/parties/', label: '政党ファイル', hint: '全政党を同じ項目で記録' },
+    { href: '/members/', label: '議員', hint: '五十音順の議員一覧' },
+    { href: '/issues/', label: '議題対照', hint: '議題ごとに各党の記載を並置' },
+  ] },
+  { label: '参加', items: [
+    { href: '/match/', label: '政策マッチング', hint: '回答は端末の外に出ません' },
+    { href: '/polls/', label: '世論調査', hint: '参考調査（デモ）' },
+    { href: '/poll/new/', label: 'コミュニティ投票', hint: '○△×の日程調整' },
+  ] },
 ];
 const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
@@ -46,12 +52,27 @@ const current = (href: string) => (href === '/' ? path === '/' : path.startsWith
       <div class="mx-auto max-w-[1140px] px-4 pb-2">
         <ui-navigation-menu aria-label="主要ビュー">
           <ui-navigation-menu-list>
-            {nav.map((n) => (
-              <ui-navigation-menu-item>
-                <ui-navigation-menu-link current={current(n.href) ? '' : undefined}><a href={n.href}>{n.label}</a></ui-navigation-menu-link>
+            <ui-navigation-menu-item>
+              <ui-navigation-menu-link current={current('/') ? '' : undefined}><a href="/">ホーム</a></ui-navigation-menu-link>
+            </ui-navigation-menu-item>
+            {groups.map((g) => (
+              <ui-navigation-menu-item value={g.label}>
+                <ui-navigation-menu-trigger current={g.items.some((i) => current(i.href)) ? '' : undefined}><button>{g.label}</button></ui-navigation-menu-trigger>
+                <ui-navigation-menu-content>
+                  <ul>
+                    {g.items.map((i) => (
+                      <li>
+                        <ui-navigation-menu-link current={current(i.href) ? '' : undefined}>
+                          <a href={i.href}><span>{i.label}</span><span data-slot="hint">{i.hint}</span></a>
+                        </ui-navigation-menu-link>
+                      </li>
+                    ))}
+                  </ul>
+                </ui-navigation-menu-content>
               </ui-navigation-menu-item>
             ))}
           </ui-navigation-menu-list>
+          <ui-navigation-menu-viewport side-offset="8"></ui-navigation-menu-viewport>
         </ui-navigation-menu>
       </div>
     </header>
