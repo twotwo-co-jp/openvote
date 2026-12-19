@@ -1,33 +1,63 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from '@ui-sdk/react/button';
 import {
   SegmentedControl, SegmentedControlIndicator, SegmentedControlItem,
 } from '@ui-sdk/react/segmented-control';
 import Dialog from './Dialog';
 
-export interface MapRegion { id: string; name: string; x: number; y: number; turnout: number }
-export interface MapElection { name: string; region: string; date: string }
-interface Props { regions: MapRegion[]; elections: MapElection[]; initialId: string }
+export interface MapGeometry {
+  width: number;
+  height: number;
+  inset: { x: number; y: number; w: number; h: number };
+  prefectures: { code: string; name: string; d: string }[];
+}
+export interface TurnoutView {
+  id: string;
+  label: string; // 例：第50回衆議院議員総選挙
+  date: string; // 表示用の日付
+  basis: string;
+  national: number;
+  prefectures: Record<string, number>;
+  source: string;
+  url: string;
+  asOf: string;
+}
+export interface MapElection { name: string; regionCode: string; date: string; type: string }
+interface Props { geometry: MapGeometry; turnouts: TurnoutView[]; elections: MapElection[]; initialCode: string }
 
 type Mode = 'election' | 'turnout';
 
-/** 概略図。行政区画ではなく位置の目安（真の地図データへの置換は今後の課題） */
-export default function JapanMap({ regions, elections, initialId }: Props) {
-  const [selectedId, setSelectedId] = useState(initialId);
+/** 値を5段階に分ける。端を丸めた等間隔。 */
+function bins(values: number[]) {
+  const lo = Math.floor(Math.min(...values));
+  const hi = Math.ceil(Math.max(...values));
+  const step = (hi - lo) / 5;
+  const edges = Array.from({ length: 6 }, (_, i) => +(lo + step * i).toFixed(1));
+  const idx = (v: number) => Math.min(4, Math.max(0, Math.floor((v - lo) / step)));
+  return { edges, idx };
+}
+
+export default function JapanMap({ geometry, turnouts, elections, initialCode }: Props) {
+  const [code, setCode] = useState(initialCode);
   const [mode, setMode] = useState<Mode>('election');
+  const [turnoutId, setTurnoutId] = useState(turnouts[0]!.id);
   const [scale, setScale] = useState(1);
   const [detailOpen, setDetailOpen] = useState(false);
 
-  const selected = regions.find((r) => r.id === selectedId) ?? regions[0];
-  const regionElections = elections.filter((e) => e.region === selected.id);
-  const zoom = (d: number) => setScale((s) => Math.max(1, Math.min(2, s + d * 0.25)));
+  const turnout = turnouts.find((t) => t.id === turnoutId)!;
+  const scheme = useMemo(() => bins(Object.values(turnout.prefectures)), [turnout]);
+  const withElections = useMemo(() => new Set(elections.map((e) => e.regionCode)), [elections]);
+  const selected = geometry.prefectures.find((p) => p.code === code)!;
+  const selElections = elections.filter((e) => e.regionCode === code);
+  const zoom = (d: number) => setScale((s) => Math.max(1, Math.min(2.5, s + d * 0.25)));
+  const { width: W, height: H, inset } = geometry;
 
   return (
     <section className="card overflow-hidden !p-0">
-      <div className="flex items-center justify-between gap-2.5 px-[23px] pb-4 pt-[21px]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-[23px] pb-4 pt-[21px]">
         <div>
           <h2 className="text-[21px] font-extrabold">選挙マップ</h2>
-          <div className="text-xs text-sub">地域を選択して情報を見る</div>
+          <div className="text-xs text-sub">都道府県を選択して情報を見る</div>
         </div>
         <SegmentedControl aria-label="地図の表示切替" value={mode} onValueChange={(v) => v && setMode(v as Mode)}>
           <SegmentedControlIndicator />
@@ -36,29 +66,31 @@ export default function JapanMap({ regions, elections, initialId }: Props) {
         </SegmentedControl>
       </div>
 
-      <div className="relative h-[365px] overflow-hidden border-y border-line bg-surface2 max-sm:h-[285px]">
-        <svg viewBox="0 0 640 370" className="block size-full" role="group" aria-label="日本の地域選択用概略地図">
-          <g transform={`translate(320 185) scale(${scale}) translate(-320 -185)`}>
-            <g className="fill-line stroke-sub/40" strokeWidth="1.4" strokeLinejoin="round">
-              <path d="M490 24 509 31 528 24 539 37 555 40 566 53 553 62 540 59 527 73 511 72 500 84 486 77 480 68 464 64 461 52 472 43 478 29Z" />
-              <path d="M477 85 487 91 492 106 486 119 479 132 469 141 466 158 457 170 451 185 435 191 422 200 407 211 390 220 374 226 355 225 340 233 320 234 306 242 291 240 277 247 264 245 252 256 239 255 229 266 214 267 204 277 188 273 177 280 164 276 156 266 164 252 177 246 190 236 203 231 218 220 237 213 251 205 265 204 280 194 294 196 307 184 318 186 325 174 337 175 348 164 357 164 363 152 374 150 385 137 394 138 400 126 408 129 420 119 425 108 436 109 444 95 455 100 462 87Z" />
-              <path d="M163 283 177 280 187 286 204 281 217 285 223 294 210 300 198 300 187 308 174 309 165 301 155 302 150 293Z" />
-              <path d="M129 264 143 270 155 281 149 292 153 304 145 317 140 328 128 331 124 320 111 319 105 306 112 293 104 285 114 275 116 267Z" />
-              <path d="M84 340 91 338 96 343 90 349 81 349Z M60 355 67 351 71 356 65 362 58 361Z M449 196 455 193 460 197 452 202Z" />
-            </g>
-            {regions.map((r) => {
-              const on = r.id === selected.id;
+      {mode === 'turnout' && (
+        <div className="grid gap-2 px-[23px] pb-3">
+          <SegmentedControl aria-label="表示する選挙" value={turnoutId} onValueChange={(v) => v && setTurnoutId(v as string)}>
+            <SegmentedControlIndicator />
+            {turnouts.map((t) => <SegmentedControlItem key={t.id} value={t.id}>{t.label}</SegmentedControlItem>)}
+          </SegmentedControl>
+        </div>
+      )}
+
+      <div className="relative h-[480px] overflow-hidden border-y border-line bg-surface2 max-sm:h-[380px]">
+        <svg viewBox={`0 0 ${W} ${H}`} className="block size-full" role="group" aria-label="日本の都道府県地図">
+          <g transform={`translate(${W / 2} ${H / 2}) scale(${scale}) translate(${-W / 2} ${-H / 2})`}>
+            <rect x={inset.x} y={inset.y} width={inset.w} height={inset.h} fill="none" stroke="var(--line)" strokeDasharray="3 3" />
+            {geometry.prefectures.map((p) => {
+              const on = p.code === code;
+              const v = turnout.prefectures[p.code]!;
+              const has = withElections.has(p.code);
+              const fill = mode === 'turnout' ? `var(--seq-${scheme.idx(v) + 1})` : has ? 'var(--accent)' : 'var(--line)';
               return (
-                <g key={r.id} role="button" tabIndex={0} aria-label={r.name} aria-pressed={on} className="cursor-pointer outline-none"
-                  onClick={() => setSelectedId(r.id)}
-                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedId(r.id); } }}>
-                  <circle cx={r.x} cy={r.y} r={16} fill="transparent" />
-                  <circle cx={r.x} cy={r.y} r={on ? 14 : 9} className="fill-navy/25" />
-                  <circle cx={r.x} cy={r.y} r={on ? 7 : 5} className={on ? 'fill-accent' : 'fill-navy'} stroke="white" strokeWidth="2.6" />
-                  <text x={r.x + 10} y={r.y - 7} className="fill-ink text-xs font-bold" stroke="var(--surface2)" strokeWidth="3" paintOrder="stroke">
-                    {r.name.replace(/[都府県]$/, '')}{mode === 'turnout' ? ` ${r.turnout}%` : ''}
-                  </text>
-                </g>
+                <path key={p.code} d={p.d} fill={fill} fillOpacity={mode === 'election' && has ? 0.55 : 1}
+                  stroke={on ? 'var(--ink)' : 'var(--surface)'} strokeWidth={on ? 2 : 0.8 / scale + 0.2} strokeLinejoin="round"
+                  className="cursor-pointer outline-none" role="button" tabIndex={0} aria-pressed={on}
+                  aria-label={`${p.name}${mode === 'turnout' ? ` ${v}%` : has ? '（登録選挙あり）' : ''}`}
+                  onClick={() => setCode(p.code)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setCode(p.code); } }} />
               );
             })}
           </g>
@@ -67,24 +99,50 @@ export default function JapanMap({ regions, elections, initialId }: Props) {
           <Button aria-label="拡大" onClick={() => zoom(1)}>＋</Button>
           <Button aria-label="縮小" onClick={() => zoom(-1)}>−</Button>
         </div>
+        {mode === 'turnout' && (
+          <ul className="absolute bottom-3 left-3 m-0 grid list-none gap-0.5 rounded-lg bg-surface/90 p-2 text-[11.5px]" aria-label="凡例">
+            {scheme.edges.slice(0, 5).map((lo, i) => (
+              <li key={i} className="flex items-center gap-1.5">
+                <span className="inline-block h-3 w-5 rounded-[2px]" style={{ background: `var(--seq-${i + 1})` }} />
+                {lo}〜{scheme.edges[i + 1]}%
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       <div className="flex items-center justify-between gap-2 px-[22px] py-[15px]">
         <div>
           <div className="text-xs text-sub">選択中の地域</div>
           <strong className="text-base">{selected.name}</strong>{' '}
-          <span className="text-xs text-sub">{mode === 'turnout' ? `直近の投票率 ${selected.turnout}%` : '地域の選挙情報'}</span>
+          <span className="text-xs text-sub">
+            {mode === 'turnout' ? `${turnout.label} ${turnout.prefectures[code]}%（全国 ${turnout.national}%）` : `登録選挙 ${selElections.length}件（サンプル）`}
+          </span>
         </div>
         <Button onClick={() => setDetailOpen(true)}>地域を見る →</Button>
       </div>
-      <p className="src mx-[22px] mb-4 !mt-0">総務省・各選管 公表資料（架空サンプル）。地図は概略図です</p>
+      <p className="src mx-[22px] mb-4 !mt-0">
+        {mode === 'turnout' ? `${turnout.source}（${turnout.asOf}取得）` : '地図は Natural Earth（パブリックドメイン）を簡略化。離島の一部は省略。登録選挙は架空サンプル'}
+      </p>
 
-      <Dialog open={detailOpen} onOpenChange={setDetailOpen} title={selected.name} description="地域の選挙情報（デモ）">
-        <p className="mb-2 text-[13px] text-sub">直近の投票率：{selected.turnout}%（架空）</p>
-        {regionElections.length === 0
+      <Dialog open={detailOpen} onOpenChange={setDetailOpen} title={selected.name} description="投票率と登録されている選挙">
+        <h3 className="mb-1.5 mt-0 text-sm">投票率（確定値）</h3>
+        <ul className="m-0 mb-3 grid list-none gap-1 p-0 text-[13px]">
+          {turnouts.map((t) => (
+            <li key={t.id} className="flex justify-between gap-3">
+              <span>{t.label}（{t.date}）<span className="text-sub">／{t.basis}</span></span>
+              <b className="tabular-nums">{t.prefectures[code]}%</b>
+            </li>
+          ))}
+        </ul>
+        <p className="mb-3 text-xs text-sub">
+          出典：{turnouts.map((t, i) => <span key={t.id}>{i ? '、' : ''}<a href={t.url}>{t.label}</a></span>)}（総務省）
+        </p>
+        <h3 className="mb-1.5 mt-0 text-sm">登録されている選挙（架空サンプル）</h3>
+        {selElections.length === 0
           ? <p className="text-sm">この地域の登録選挙はありません。</p>
-          : <ul className="grid gap-2">{regionElections.map((e) => (
-              <li className="rounded-lg border border-line p-3"><b>{e.name}</b><div className="text-xs text-sub">{e.date}</div></li>
+          : <ul className="m-0 grid list-none gap-2 p-0">{selElections.map((e) => (
+              <li key={e.name} className="rounded-lg border border-line p-3"><b>{e.name}</b><div className="text-xs text-sub">{e.date}</div></li>
             ))}</ul>}
       </Dialog>
     </section>

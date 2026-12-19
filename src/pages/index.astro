@@ -5,7 +5,24 @@ import JapanMap from '../components/JapanMap';
 import Polls from '../components/Polls';
 import { formatDate, loadElections, loadPolls } from '../lib/data';
 
-const regions = (await getCollection('regions')).map((r) => ({ id: r.id, name: r.data.name, x: r.data.x, y: r.data.y, turnout: r.data.turnout }));
+import geometry from '../data/map/prefectures.json';
+
+// 地図の投票率は実データ（総務省）。各院の最新回を表示する。
+const turnouts = (await getCollection('turnout'))
+  .map((t) => t.data)
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .filter((t, i, all) => all.findIndex((x) => x.house === t.house) === i)
+  .map((t) => ({
+    id: `${t.house}${t.round}`,
+    label: `第${t.round}回${t.house === '衆議院' ? '衆院選' : '参院選'}`,
+    date: formatDate(t.date),
+    basis: t.basis,
+    national: t.national,
+    prefectures: t.prefectures,
+    source: t.source,
+    url: t.url,
+    asOf: t.asOf,
+  }));
 const elections = await loadElections();
 const polls = await loadPolls();
 const parties = (await getCollection('parties')).sort((a, b) => a.data.name.localeCompare(b.data.name, 'ja'));
@@ -21,7 +38,8 @@ const parties = (await getCollection('parties')).sort((a, b) => a.data.name.loca
   </section>
 
   <div class="grid grid-cols-[minmax(0,1.65fr)_minmax(310px,.8fr)] gap-5 max-[950px]:grid-cols-1">
-    <JapanMap client:load regions={regions} elections={elections.map((e) => ({ name: e.name, region: e.region, date: formatDate(e.date) }))} initialId="tokyo" />
+    <JapanMap client:load geometry={geometry} turnouts={turnouts}
+      elections={elections.map((e) => ({ name: e.name, regionCode: e.regionCode, date: formatDate(e.date), type: e.type }))} initialCode="13" />
     <section class="card">
       <h2 class="text-[21px] font-extrabold">注目の選挙</h2>
       <p class="mb-3.5 text-xs text-sub">選挙スケジュール</p>

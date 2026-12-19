@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
-export interface TurnoutSeries { name: string; dash?: boolean; points: { label: string; value: number }[] }
+export interface TurnoutPoint { t: number; label: string; detail: string; value: number } // t: 小数の西暦（例 2024.8）
+export interface TurnoutSeries { name: string; dash?: boolean; points: TurnoutPoint[] }
 export interface SeatRound {
   label: string;
   total: number;
@@ -15,58 +16,61 @@ export const colorOf = (id: string, parties: PartyKey[]) => {
 };
 const M = { l: 44, r: 16, t: 14, b: 30 };
 
-/** 投票率の推移（2本の線）。系列は色相でなく線種と記号で区別し、政党色と混ざらないようにする。 */
+/** 投票率の推移（2本の線・時間軸）。系列は色相でなく線種と記号で区別し、政党色と混ざらないようにする。 */
 export function TurnoutChart({ series }: { series: TurnoutSeries[] }) {
-  const H = 260;
+  const H = 270;
   const R = 104; // 右端の直接ラベル用の余白
-  const [hover, setHover] = useState<number>();
-  const n = series[0]!.points.length;
+  const [hover, setHover] = useState<{ s: number; i: number }>();
+  const all = series.flatMap((s) => s.points);
+  const t0 = Math.floor(Math.min(...all.map((p) => p.t)) - 0.5);
+  const t1 = Math.ceil(Math.max(...all.map((p) => p.t)) + 0.5);
   const lo = 40, hi = 70;
-  const x = (i: number) => M.l + (i * (W - M.l - R)) / (n - 1);
+  const x = (t: number) => M.l + ((t - t0) * (W - M.l - R)) / (t1 - t0);
   const y = (v: number) => M.t + ((hi - v) * (H - M.t - M.b)) / (hi - lo);
-  const ticks = [40, 50, 60, 70];
+  const years: number[] = [];
+  for (let yr = Math.ceil(t0); yr <= t1; yr++) if (yr % 2 === 0) years.push(yr);
+  const hv = hover ? series[hover.s]!.points[hover.i]! : undefined;
   return (
     <div className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img"
-        aria-label={`投票率の推移。${series.map((s) => `${s.name} ${s.points.map((p) => p.value + '%').join('、')}`).join('。')}`}
+        aria-label={`投票率の推移。${series.map((s) => `${s.name} ${s.points.map((p) => `${p.label} ${p.value}%`).join('、')}`).join('。')}`}
         onMouseLeave={() => setHover(undefined)}>
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={M.l} x2={W - R + 8} y1={y(t)} y2={y(t)} stroke="var(--line)" strokeWidth="1" />
-            <text x={M.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--sub)">{t}%</text>
+        {[40, 50, 60, 70].map((v) => (
+          <g key={v}>
+            <line x1={M.l} x2={W - R + 8} y1={y(v)} y2={y(v)} stroke="var(--line)" strokeWidth="1" />
+            <text x={M.l - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="var(--sub)">{v}%</text>
           </g>
         ))}
-        {series[0]!.points.map((p, i) => (
-          <text key={i} x={x(i)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--sub)">{p.label}</text>
-        ))}
-        {hover !== undefined && <line x1={x(hover)} x2={x(hover)} y1={M.t} y2={H - M.b} stroke="var(--sub)" strokeWidth="1" strokeDasharray="3 3" />}
+        {years.map((yr) => <text key={yr} x={x(yr)} y={H - 8} textAnchor="middle" fontSize="11" fill="var(--sub)">{yr}</text>)}
         {series.map((s, si) => {
           const color = si === 0 ? 'var(--ink)' : 'var(--sub)';
-          const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${x(i)},${y(p.value)}`).join('');
+          const d = s.points.map((p, i) => `${i ? 'L' : 'M'}${x(p.t)},${y(p.value)}`).join('');
           const last = s.points.at(-1)!;
           return (
             <g key={s.name}>
               <path d={d} fill="none" stroke={color} strokeWidth="2" strokeDasharray={s.dash ? '6 4' : undefined} strokeLinejoin="round" />
               {s.points.map((p, i) => (
                 si === 0
-                  ? <circle key={i} cx={x(i)} cy={y(p.value)} r="4" fill={color} stroke="var(--surface)" strokeWidth="2" />
-                  : <rect key={i} x={x(i) - 4} y={y(p.value) - 4} width="8" height="8" fill={color} stroke="var(--surface)" strokeWidth="2" />
+                  ? <circle key={i} cx={x(p.t)} cy={y(p.value)} r="4" fill={color} stroke="var(--surface)" strokeWidth="2" />
+                  : <rect key={i} x={x(p.t) - 4} y={y(p.value) - 4} width="8" height="8" fill={color} stroke="var(--surface)" strokeWidth="2" />
               ))}
-              <text x={x(n - 1) + 12} y={y(last.value) + 4} fontSize="12" fontWeight="700" fill="var(--ink)">{s.name} {last.value}%</text>
+              <text x={x(last.t) + 12} y={y(last.value) + 4} fontSize="12" fontWeight="700" fill="var(--ink)">{s.name} {last.value}%</text>
             </g>
           );
         })}
-        {series[0]!.points.map((_, i) => (
-          <rect key={i} x={x(i) - 28} y={M.t} width="56" height={H - M.t - M.b} fill="transparent" tabIndex={0}
-            aria-label={`${series[0]!.points[i]!.label}：${series.map((s) => `${s.name} ${s.points[i]!.value}%`).join('、')}`}
-            onMouseEnter={() => setHover(i)} onFocus={() => setHover(i)} onBlur={() => setHover(undefined)} />
-        ))}
+        {series.flatMap((s, si) => s.points.map((p, i) => (
+          <circle key={`${si}-${i}`} cx={x(p.t)} cy={y(p.value)} r="14" fill="transparent" tabIndex={0}
+            stroke={hover?.s === si && hover.i === i ? 'var(--ink)' : 'none'} strokeWidth="1.5"
+            aria-label={`${s.name} ${p.label} ${p.detail} ${p.value}%`}
+            onMouseEnter={() => setHover({ s: si, i })} onFocus={() => setHover({ s: si, i })} onBlur={() => setHover(undefined)} />
+        )))}
       </svg>
-      {hover !== undefined && (
+      {hover && hv && (
         <div role="status" className="pointer-events-none absolute top-2 rounded-lg border border-line bg-surface px-3 py-2 text-[12.5px] shadow-card"
-          style={{ left: `${(x(hover) / W) * 100}%`, transform: hover > n / 2 ? 'translateX(-105%)' : 'translateX(8px)' }}>
-          <b>{series[0]!.points[hover]!.label}</b>
-          {series.map((s) => <div key={s.name}>{s.name}：{s.points[hover]!.value}%</div>)}
+          style={{ left: `${(x(hv.t) / W) * 100}%`, transform: hv.t > (t0 + t1) / 2 ? 'translateX(-105%)' : 'translateX(10px)' }}>
+          <b>{series[hover.s]!.name} {hv.label}</b>
+          <div>{hv.detail}</div>
+          <div>投票率 {hv.value}%</div>
         </div>
       )}
     </div>

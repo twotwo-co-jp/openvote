@@ -11,6 +11,8 @@
   --good: #2e7d4f; --bad: #b0524a; --shadow: 0 1px 3px rgba(18, 32, 54, 0.09);
   /* グラフの系列色：検証済みカテゴリ配色の先頭5枠（政党は五十音順に割り当て）。その他はグレー */
   --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600; --series-5: #ee7fac; --series-other: #8a97a8;
+  /* 地図の段階色（1色の連続配色・低→高で濃く）。ブルー 100/250/400/550/700 */
+  --seq-1: #cce3fd; --seq-2: #84b9f3; --seq-3: #338ced; --seq-4: #1b64be; --seq-5: #0e3d7e;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -18,6 +20,8 @@
     --line: #2c3c55; --navy: #8fb3e8; --navy-ink: #0d1626; --accent: #e0685c; --accent-ink: #1c0f0d;
     --warn-bg: #2e2a18; --warn-line: #6b5d2a; --warn-ink: #e8d28a; --shadow: 0 0 #0000;
     --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05; --series-5: #e24d8b; --series-other: #7d8aa0;
+    /* ダークでは面に近い側が暗くなりすぎないよう 600 以上を使い、高いほど明るく */
+    --seq-1: #1757ac; --seq-2: #2370cd; --seq-3: #338ced; --seq-4: #6aabf1; --seq-5: #b6d5f8;
   }
 }
 

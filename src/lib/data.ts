@@ -4,8 +4,9 @@ import { getCollection } from 'astro:content';
 export async function loadElections() {
   const [elections, regions] = await Promise.all([getCollection('elections'), getCollection('regions')]);
   const name = new Map(regions.map((r) => [r.id, r.data.name]));
+  const code = new Map(regions.map((r) => [r.id, r.data.code]));
   return elections
-    .map((e) => ({ id: e.id, ...e.data, regionName: name.get(e.data.region) ?? e.data.region }))
+    .map((e) => ({ id: e.id, ...e.data, regionName: name.get(e.data.region) ?? e.data.region, regionCode: code.get(e.data.region) ?? '' }))
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 

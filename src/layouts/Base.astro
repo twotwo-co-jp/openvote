@@ -41,7 +41,7 @@ const current = (href: string) => (href === '/' ? path === '/' : path.startsWith
   </head>
   <body>
     <div class="border-b border-warn-line bg-warn-bg px-4 py-2 text-center text-[13px] text-warn-ink">
-      プロトタイプ：表示されている政党・議員・数値・政策コーディングはすべて<b>架空のサンプル</b>です。
+      プロトタイプ：政党・議員・政策コーディング・支持率・議席などは<b>架空のサンプル</b>です。投票率と地図は<b>実データ</b>（総務省ほか）で、出典を併記しています。
     </div>
     <header class="sticky top-0 z-20 border-b border-line bg-bg/90 backdrop-blur-sm">
       <div class="mx-auto flex max-w-[1140px] flex-wrap items-center gap-3.5 px-4 py-2.5">
@@ -80,7 +80,7 @@ const current = (href: string) => (href === '/' ? path === '/' : path.startsWith
       <slot />
       <ui-separator class="mt-12"></ui-separator>
       <footer class="pt-4 text-[12.5px] text-sub">
-        OpenVote UIプロトタイプ — 表示データ・政策コーディングはすべて架空のサンプルです。
+        OpenVote UIプロトタイプ — 政党・議員・政策コーディング等は架空のサンプルです。投票率は総務省の公表値、地図は Natural Earth（パブリックドメイン）を簡略化したものです。
         政策マッチングの回答は送信・保存・集計されません。
         <a href="/neutrality/">中立ルール</a>
       </footer>

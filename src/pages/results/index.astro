@@ -2,57 +2,89 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { SeatsChart, TurnoutChart } from '../../components/ResultCharts';
+import { formatDate } from '../../lib/data';
 
 const parties = (await getCollection('parties'))
   .map((p) => ({ id: p.id, name: p.data.name }))
   .sort((a, b) => a.name.localeCompare(b.name, 'ja'));
-const all = (await getCollection('results')).map((r) => r.data);
-const byHouse = (h: string) => all.filter((r) => r.house === h).sort((a, b) => a.round - b.round);
-const lower = byHouse('衆議院');
-const upper = byHouse('参議院');
 
-const turnout = [
-  { name: '衆議院', points: lower.map((r, i) => ({ label: i === lower.length - 1 ? '最新' : `${lower.length - 1 - i}回前`, value: r.turnout })) },
-  { name: '参議院', dash: true, points: upper.map((r, i) => ({ label: i === upper.length - 1 ? '最新' : `${upper.length - 1 - i}回前`, value: r.turnout })) },
+// ── 投票率：実データ（総務省） ──
+const real = (await getCollection('turnout')).map((t) => t.data).sort((a, b) => a.date.localeCompare(b.date));
+const decimalYear = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return y! + ((m! - 1) * 30.4 + d!) / 365;
+};
+const seriesOf = (house: '衆議院' | '参議院') =>
+  real.filter((t) => t.house === house).map((t) => ({
+    t: decimalYear(t.date),
+    label: `${t.date.slice(0, 4)}年`,
+    detail: `${t.name}（${formatDate(t.date)}）`,
+    value: t.national,
+  }));
+const turnoutSeries = [
+  { name: '衆議院', points: seriesOf('衆議院') },
+  { name: '参議院', dash: true, points: seriesOf('参議院') },
 ];
-const rounds = lower.map((r) => ({
+const asOfReal = real.map((t) => t.asOf).sort().at(-1);
+
+// ── 議席：架空サンプル ──
+const sample = (await getCollection('results')).map((r) => r.data).filter((r) => r.house === '衆議院').sort((a, b) => a.round - b.round);
+const rounds = sample.map((r) => ({
   label: `第${r.round}回`,
-  total: r.totalSeats!,
+  total: r.totalSeats,
   bars: [
-    ...parties.map((p) => ({ id: p.id, name: p.name, seats: r.seats!.find((s) => s.party === p.id)?.seats ?? 0 })),
-    { id: 'other', name: '無所属・その他', seats: r.otherSeats! },
+    ...parties.map((p) => ({ id: p.id, name: p.name, seats: r.seats.find((s) => s.party === p.id)?.seats ?? 0 })),
+    { id: 'other', name: '無所属・その他', seats: r.otherSeats },
   ],
 }));
-const sources = [...new Set(all.map((r) => r.source))].join('／');
-const asOf = all.map((r) => r.asOf).sort().at(-1);
+const sampleSource = [...new Set(sample.map((r) => r.source))].join('／');
+const sampleAsOf = sample.map((r) => r.asOf).sort().at(-1);
+
 const th = 'border-b border-line px-2.5 py-2 text-left text-[12.5px] font-bold text-sub';
 const td = 'border-b border-line px-2.5 py-2 text-[13.5px] tabular-nums';
+const badgeReal = 'rounded-full bg-good/15 px-2.5 py-0.5 text-xs font-bold text-good';
+const badgeSample = 'rounded-full bg-warn-bg px-2.5 py-0.5 text-xs font-bold text-warn-ink';
 ---
 <Base title="選挙データ">
   <section class="pt-[26px]">
     <h2 class="mb-1 text-[22px]">選挙データ</h2>
-    <p class="mb-5 text-[13.5px] text-sub">確定した選挙結果の推移です。予測や合成した値は作りません。政党は五十音順に並べ、規模では並べ替えません。</p>
+    <p class="mb-5 text-[13.5px] text-sub">確定した選挙結果の推移です。予測や合成した値は作りません。実データと架空サンプルは節ごとにラベルで区別しています。</p>
 
     <div class="grid gap-3.5">
       <div class="card">
-        <h3 class="mt-0 mb-1 font-serif text-[18px]">投票率の推移</h3>
-        <p class="mt-0 mb-3 text-[13px] text-sub">各院の直近{lower.length}回の国政選挙。</p>
-        <TurnoutChart client:load series={turnout} />
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="m-0 font-serif text-[18px]">投票率の推移（国政選挙）</h3>
+          <span class={badgeReal}>実データ・総務省</span>
+        </div>
+        <p class="mt-1 mb-3 text-[13px] text-sub">各院の全国の投票率。衆議院は小選挙区、参議院は選挙区。</p>
+        <TurnoutChart client:load series={turnoutSeries} />
         <details class="mt-3 text-[13px]">
-          <summary class="cursor-pointer text-sub">表で見る</summary>
-          <table class="mt-2 w-full border-collapse">
-            <thead><tr><th class={th}>区分</th>{lower.map((r, i) => <th class={th}>{turnout[0]!.points[i]!.label}</th>)}</tr></thead>
-            <tbody>
-              <tr><th class={`${td} text-left font-bold`}>衆議院（第{lower[0]!.round}〜{lower.at(-1)!.round}回）</th>{lower.map((r) => <td class={td}>{r.turnout}%</td>)}</tr>
-              <tr><th class={`${td} text-left font-bold`}>参議院（第{upper[0]!.round}〜{upper.at(-1)!.round}回）</th>{upper.map((r) => <td class={td}>{r.turnout}%</td>)}</tr>
-            </tbody>
-          </table>
+          <summary class="cursor-pointer text-sub">表で見る・出典</summary>
+          <div class="overflow-x-auto">
+            <table class="mt-2 w-full border-collapse">
+              <thead><tr><th class={th}>選挙</th><th class={th}>執行日</th><th class={th}>投票率</th><th class={th}>出典（総務省）</th></tr></thead>
+              <tbody>
+                {real.map((t) => (
+                  <tr>
+                    <th scope="row" class={`${td} text-left font-bold`}>{t.name}</th>
+                    <td class={td}>{formatDate(t.date)}</td>
+                    <td class={td}>{t.national}%</td>
+                    <td class={td}><a href={t.url}>{t.basis}の投票率の表</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </details>
+        <p class="src mt-2 mb-0 text-xs text-sub">総務省 選挙結果調（{asOfReal}取得）。公表値をそのまま掲載し、補正・推計はしていません。</p>
       </div>
 
       <div class="card">
-        <h3 class="mt-0 mb-1 font-serif text-[18px]">衆議院の議席の推移</h3>
-        <p class="mt-0 mb-3 text-[13px] text-sub">各回の確定議席（定数{rounds[0]!.total}）。下から五十音順に積んでいます。</p>
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="m-0 font-serif text-[18px]">衆議院の議席の推移</h3>
+          <span class={badgeSample}>架空サンプル</span>
+        </div>
+        <p class="mt-1 mb-3 text-[13px] text-sub">各回の確定議席（定数{rounds[0]!.total}）。下から五十音順に積んでいます。政党・回次・議席数はすべて架空で、実際の選挙とは対応しません。</p>
         <SeatsChart client:load rounds={rounds} parties={parties} />
         <details class="mt-3 text-[13px]">
           <summary class="cursor-pointer text-sub">表で見る</summary>
@@ -65,8 +97,8 @@ const td = 'border-b border-line px-2.5 py-2 text-[13.5px] tabular-nums';
             </tbody>
           </table>
         </details>
+        <p class="src mt-2 mb-0 text-xs text-sub">{sampleSource}（{sampleAsOf}時点）</p>
       </div>
     </div>
-    <p class="src mt-3 text-xs text-sub">{sources}（{asOf}時点）。数値は架空のサンプルで、回次は実際の選挙とは対応しません。</p>
   </section>
 </Base>

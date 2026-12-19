@@ -106,14 +106,13 @@ const results = defineCollection({
     .object({
       house: z.enum(['衆議院', '参議院']),
       round: z.number().int().positive(),
-      turnout: z.number().min(0).max(100),
-      totalSeats: z.number().int().positive().optional(),
-      seats: z.array(z.object({ party: z.string(), seats: z.number().int().nonnegative() })).optional(),
-      otherSeats: z.number().int().nonnegative().optional(),
+      totalSeats: z.number().int().positive(),
+      seats: z.array(z.object({ party: z.string(), seats: z.number().int().nonnegative() })),
+      otherSeats: z.number().int().nonnegative(),
       source,
       asOf,
     })
-    .refine((r) => !r.seats || (r.totalSeats !== undefined && r.otherSeats !== undefined && r.seats.reduce((a, s) => a + s.seats, 0) + r.otherSeats === r.totalSeats), {
+    .refine((r) => r.seats.reduce((a, s) => a + s.seats, 0) + r.otherSeats === r.totalSeats, {
       message: '議席数の合計が totalSeats と一致しません',
     }),
 });
@@ -149,18 +148,34 @@ const approval = defineCollection({
   }),
 });
 
+/** 地域（都道府県）。選挙の所在地を地図に結びつける。code は JIS X 0401 の2桁 */
 const regions = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/data/regions' }),
-  schema: z.object({
-    name: z.string(),
-    /** 概略地図(viewBox 640x370)上の位置 */
-    x: z.number(),
-    y: z.number(),
-    /** 直近の投票率(%)。確定値のみ */
-    turnout: z.number().min(0).max(100),
-    source,
-    asOf,
-  }),
+  schema: z.object({ name: z.string(), code: z.string().regex(/^\d{2}$/) }),
+});
+
+/**
+ * 確定した投票率（実データ）。総務省の選挙結果調の表をそのまま転記する。
+ * 架空サンプルの results・approval とは別コレクションで、混ぜない。
+ */
+const turnout = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/data/turnout' }),
+  schema: z
+    .object({
+      house: z.enum(['衆議院', '参議院']),
+      round: z.number().int().positive(),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      name: z.string(),
+      /** 都道府県別の値の基礎となる表：衆議院は小選挙区、参議院は選挙区 */
+      basis: z.string(),
+      national: z.number().min(0).max(100),
+      prefectures: z.record(z.string().regex(/^\d{2}$/), z.number().min(0).max(100)),
+      source,
+      url: z.url(),
+      pageUrl: z.url(),
+      asOf,
+    })
+    .refine((t) => Object.keys(t.prefectures).length === 47, { message: '都道府県は47件必要です' }),
 });
 
 const elections = defineCollection({
@@ -205,4 +220,4 @@ const polls = defineCollection({
   }),
 });
 
-export const collections = { parties, questions, members, issues, results, approval, regions, elections, candidates, polls };
+export const collections = { parties, questions, members, issues, results, approval, turnout, regions, elections, candidates, polls };

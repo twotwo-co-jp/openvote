@@ -61,3 +61,14 @@ One-time setup for community polls (needs a logged-in `cf`):
 
 Local development: `pnpm cf:types` once, load any `/poll/` page, then `pnpm db:local` to create the
 tables in the local D1 database. Poll pages are on-demand; everything else is prerendered.
+
+## Real data and how it is produced
+
+Most content is still fictional sample data and is labelled as such on the page. Two parts are real:
+
+| What | Where | How to regenerate |
+|---|---|---|
+| Turnout (national and per prefecture, 10 national elections) | `src/data/turnout/*.json` | `python3 scripts/fetch-turnout.py` (needs `xlrd`, `openpyxl`). Values are copied from the tables published by 総務省 (the exact file URL is stored in each record); nothing is adjusted or estimated. |
+| Prefecture map | `src/data/map/prefectures.json` | `node scripts/build-map.mjs` downloads Natural Earth admin-1 (public domain), simplifies it and projects it to SVG. Small outlying islands are omitted and Okinawa is drawn in an inset. |
+
+Never mix the two kinds in one chart: sections must say which one they show.
